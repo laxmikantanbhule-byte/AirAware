@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AirAware - Air Quality Monitor</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+body { background: #f3f8f4; color: #183c2c; }
+header { background: white; padding: 20px 7%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px #ddd; }
+.logo { font-size: 26px; font-weight: bold; color: #16834b; }
+nav a { text-decoration: none; margin-left: 22px; color: #315443; font-weight: bold; }
+.hero { padding: 45px 7%; }
+.hero h1 { font-size: 36px; margin-bottom: 12px; }
+.hero p { color: #668071; margin-bottom: 25px; }
+.search { display: flex; gap: 10px; max-width: 450px; }
+.search input { padding: 13px; border: 1px solid #b8cdbd; border-radius: 8px; flex: 1; min-width: 0; }
+button { background: #16834b; color: white; border: none; padding: 13px 22px; border-radius: 8px; cursor: pointer; }
+.container { padding: 10px 7% 50px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; }
+.card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px #dce9df; }
+.card h3 { color: #718578; font-size: 15px; margin-bottom: 15px; }
+.value { font-size: 32px; font-weight: bold; color: #16834b; }
+.status { color: #16834b; margin-top: 10px; font-weight: bold; }
+.section-title { margin: 35px 0 20px; }
+.chart-box { background: white; padding: 25px; border-radius: 15px; margin-top: 25px; }
+.health { background: #e0f4e6; padding: 25px; border-radius: 15px; margin-top: 25px; }
+.health h2 { color: #16834b; margin-bottom: 12px; }
+.health p { line-height: 1.8; }
+footer { background: #143e2a; color: white; text-align: center; padding: 25px; margin-top: 40px; }
+@media(max-width:600px) {
+  header { flex-direction: column; gap: 15px; }
+  nav a { margin: 5px; font-size: 13px; }
+  .hero h1 { font-size: 27px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🌿 AirAware</div>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#forecast">Forecast</a>
+    <a href="#health">Health</a>
+  </nav>
+</header>
+<section class="hero">
+  <h1>Breathe Better. Live Better.</h1>
+  <p>Monitor air quality and understand pollution around you.</p>
+  <div class="search">
+    <input type="text" id="city" placeholder="Enter city name">
+    <button onclick="searchCity()">Search</button>
+  </div>
+  <p id="location" style="margin-top:15px">Showing sample data for Pune, India</p>
+</section>
+<main class="container" id="dashboard">
+  <h2 class="section-title">Air Quality Dashboard</h2>
+  <div class="cards">
+    <div class="card"><h3>Air Quality Index</h3><div class="value" id="aqi">65</div><div class="status" id="aqiStatus">Moderate</div></div>
+    <div class="card"><h3>PM2.5</h3><div class="value" id="pm25">28</div><p>µg/m³</p></div>
+    <div class="card"><h3>PM10</h3><div class="value" id="pm10">45</div><p>µg/m³</p></div>
+    <div class="card"><h3>Temperature</h3><div class="value" id="temp">28°C</div></div>
+    <div class="card"><h3>Humidity</h3><div class="value" id="humidity">60%</div></div>
+    <div class="card"><h3>CO2</h3><div class="value" id="co2">420</div><p>ppm (sample)</p></div>
+  </div>
+  <h2 class="section-title" id="forecast">Air Pollution Trend</h2>
+  <div class="chart-box"><canvas id="airChart"></canvas></div>
+  <div class="health" id="health">
+    <h2>💚 Health Recommendations</h2>
+    <p id="advice">Air quality is moderate. Sensitive people should consider reducing prolonged outdoor activity.</p>
+  </div>
+  <h2 class="section-title">Major Pollution Sources</h2>
+  <div class="cards">
+    <div class="card"><h3>🚗 Vehicles</h3><p>Vehicle emissions contribute to air pollution.</p></div>
+    <div class="card"><h3>🏭 Industries</h3><p>Industrial activities release pollutants.</p></div>
+    <div class="card"><h3>🌫️ Dust</h3><p>Construction and road dust affect air quality.</p></div>
+  </div>
+</main>
+<footer>
+  <h3>🌿 AirAware</h3>
+  <p>Smart Air Quality Monitoring System</p>
+  <p>Protecting Our Environment, One Breath at a Time.</p>
+</footer>
+<script>
+const chart = new Chart(document.getElementById('airChart'), {
+  type: 'line',
+  data: {
+    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    datasets: [{
+      label: 'AQI (Sample)',
+      data: [45, 60, 55, 75, 65, 50, 65],
+      borderColor: '#16834b',
+      backgroundColor: 'rgba(22,131,75,0.12)',
+      fill: true,
+      tension: 0.4
+    }]
+  },
+  options: { responsive: true, scales: { y: { beginAtZero: true } } }
+});
+
+function searchCity() {
+  const city = document.getElementById('city').value.trim();
+  if (!city) {
+    alert('Please enter a city name');
+    return;
+  }
+  document.getElementById('location').innerText =
+    'Showing demo data for ' + city + '. These are not live measurements.';
+  const aqi = Math.floor(Math.random() * 150) + 1;
+  document.getElementById('aqi').innerText = aqi;
+  let status;
+  let advice;
+  if (aqi <= 50) {
+    status = 'Good';
+    advice = 'Air quality is good. Enjoy normal outdoor activities.';
+  } else if (aqi <= 100) {
+    status = 'Moderate';
+    advice = 'Sensitive people should consider limiting prolonged outdoor activity.';
+  } else if (aqi <= 150) {
+    status = 'Unhealthy for Sensitive Groups';
+    advice = 'Sensitive groups should reduce prolonged outdoor exertion.';
+  } else {
+    status = 'Unhealthy';
+    advice = 'Consider reducing outdoor activity and checking official air quality guidance.';
+  }
+  document.getElementById('aqiStatus').innerText = status;
+  document.getElementById('advice').innerText = advice;
+}
+</script>
+</body>
+</html>
